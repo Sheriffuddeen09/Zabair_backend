@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Card;
 use Illuminate\Http\JsonResponse;
 
 class CardConsoleController extends Controller
@@ -61,13 +60,21 @@ class CardConsoleController extends Controller
 
             'card' => [
                 'id' => $card->id,
+
+                // First four digits for masked card display.
+                'first4' => $card->first4,
+
+                // Last four digits for masked card display.
                 'last4' => $card->last4,
+
                 'cardholder_name' => $card->cardholder_name,
+
                 'expiry_date' => sprintf(
                     '%02d/%02d',
                     (int) $card->expiry_month,
                     ((int) $card->expiry_year) % 100
                 ),
+
                 'brand' => $card->brand,
                 'card_type' => $card->card_type,
                 'status' => $card->status,

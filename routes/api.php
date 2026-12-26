@@ -36,6 +36,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
 });
 
+// /account/demo-credit
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::post(
         '/bill-payments',
@@ -154,6 +156,11 @@ Route::middleware('auth:sanctum')->group(function () {
         AccountController::class,
         'demoCredit',
     ]);
+
+    Route::patch('/account/demo-balance', [
+    AccountController::class,
+    'updateDemoBalance',
+]);
 
 });
 
