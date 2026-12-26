@@ -26,6 +26,13 @@ class CardConsoleController extends Controller
         if (!$card) {
             return response()->json([
                 'success' => true,
+
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->full_name ?? $user->name,
+                    'mobile_number' => $user->mobile_number,
+                ],
+
                 'account' => [
                     'account_holder' => $user->full_name ?? $user->name,
                     'account_number' => $account->account_number,
@@ -33,6 +40,7 @@ class CardConsoleController extends Controller
                     'balance' => (string) $account->balance,
                     'currency' => $account->currency,
                 ],
+
                 'card' => null,
                 'settings' => null,
             ]);
@@ -50,6 +58,14 @@ class CardConsoleController extends Controller
         return response()->json([
             'success' => true,
 
+            // AUTHENTICATED USER
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->full_name ?? $user->name,
+                'mobile_number' => $user->mobile,
+            ],
+
+            // ACCOUNT
             'account' => [
                 'account_holder' => $user->full_name ?? $user->name,
                 'account_number' => $account->account_number,
@@ -58,15 +74,11 @@ class CardConsoleController extends Controller
                 'currency' => $account->currency,
             ],
 
+            // CARD
             'card' => [
                 'id' => $card->id,
-
-                // First four digits for masked card display.
                 'first4' => $card->first4,
-
-                // Last four digits for masked card display.
                 'last4' => $card->last4,
-
                 'cardholder_name' => $card->cardholder_name,
 
                 'expiry_date' => sprintf(
@@ -81,6 +93,7 @@ class CardConsoleController extends Controller
                 'is_virtual' => (bool) $card->is_virtual,
             ],
 
+            // CARD SETTINGS
             'settings' => [
                 'card_active_status' => $card->status === 'active',
                 'online_ecommerce' => (bool) $control->online_ecommerce,
@@ -91,6 +104,4 @@ class CardConsoleController extends Controller
             ],
         ]);
     }
-
-
-    }
+}

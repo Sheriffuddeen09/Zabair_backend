@@ -12,156 +12,188 @@ use Illuminate\Validation\ValidationException;
 class MobileRechargeController extends Controller
 {
     /**
-     * Nigerian mobile networks and recharge plans.
+     * Indian mobile networks and recharge plans.
      */
     private const OPERATORS = [
-        'mtn' => [
-            'name' => 'MTN Nigeria',
+
+        'jio' => [
+            'name' => 'Jio Prepaid',
+
             'plans' => [
-                'mtn100' => [
-                    'amount' => 100,
-                    'validity' => 'Airtime',
-                    'description' => 'MTN airtime recharge',
+                'jio299' => [
+                    'amount' => 299,
+                    'validity' => '28 Days',
+                    'description' => '1.5GB/day • Unlimited Calls + 100 SMS/day',
                 ],
-                'mtn200' => [
-                    'amount' => 200,
-                    'validity' => 'Airtime',
-                    'description' => 'MTN airtime recharge',
+
+                'jio666' => [
+                    'amount' => 666,
+                    'validity' => '84 Days',
+                    'description' => '1.5GB/day • Unlimited Calls + 100 SMS/day',
                 ],
-                'mtn500' => [
-                    'amount' => 500,
-                    'validity' => 'Airtime',
-                    'description' => 'MTN airtime recharge',
+
+                'jio899' => [
+                    'amount' => 899,
+                    'validity' => '84 Days',
+                    'description' => '2GB/day • Unlimited 5G + OTT Benefits',
                 ],
-                'mtn1000' => [
-                    'amount' => 1000,
-                    'validity' => 'Airtime',
-                    'description' => 'MTN airtime recharge',
+
+                'jio2999' => [
+                    'amount' => 2999,
+                    'validity' => '365 Days',
+                    'description' => '2.5GB/day • Annual Plan',
                 ],
             ],
         ],
 
         'airtel' => [
-            'name' => 'Airtel Nigeria',
+            'name' => 'Airtel India',
+
             'plans' => [
-                'airtel100' => [
-                    'amount' => 100,
-                    'validity' => 'Airtime',
-                    'description' => 'Airtel airtime recharge',
+                'airtel299' => [
+                    'amount' => 299,
+                    'validity' => '28 Days',
+                    'description' => '1.5GB/day • Unlimited Calls + 100 SMS/day',
                 ],
-                'airtel200' => [
-                    'amount' => 200,
-                    'validity' => 'Airtime',
-                    'description' => 'Airtel airtime recharge',
+
+                'airtel666' => [
+                    'amount' => 666,
+                    'validity' => '84 Days',
+                    'description' => '1.5GB/day • Unlimited Calls',
                 ],
-                'airtel500' => [
-                    'amount' => 500,
-                    'validity' => 'Airtime',
-                    'description' => 'Airtel airtime recharge',
+
+                'airtel899' => [
+                    'amount' => 899,
+                    'validity' => '84 Days',
+                    'description' => '2GB/day • Unlimited 5G + OTT Benefits',
                 ],
-                'airtel1000' => [
-                    'amount' => 1000,
-                    'validity' => 'Airtime',
-                    'description' => 'Airtel airtime recharge',
+
+                'airtel2999' => [
+                    'amount' => 2999,
+                    'validity' => '365 Days',
+                    'description' => '2.5GB/day • Annual Plan',
                 ],
             ],
         ],
 
-        'glo' => [
-            'name' => 'Glo Nigeria',
+        'vi' => [
+            'name' => 'Vi (Vodafone)',
+
             'plans' => [
-                'glo100' => [
-                    'amount' => 100,
-                    'validity' => 'Airtime',
-                    'description' => 'Glo airtime recharge',
+                'vi299' => [
+                    'amount' => 299,
+                    'validity' => '28 Days',
+                    'description' => '1.5GB/day • Unlimited Calls + SMS',
                 ],
-                'glo200' => [
-                    'amount' => 200,
-                    'validity' => 'Airtime',
-                    'description' => 'Glo airtime recharge',
+
+                'vi666' => [
+                    'amount' => 666,
+                    'validity' => '84 Days',
+                    'description' => '1.5GB/day • Unlimited Calls',
                 ],
-                'glo500' => [
-                    'amount' => 500,
-                    'validity' => 'Airtime',
-                    'description' => 'Glo airtime recharge',
+
+                'vi899' => [
+                    'amount' => 899,
+                    'validity' => '84 Days',
+                    'description' => '2GB/day • Data Benefits',
                 ],
-                'glo1000' => [
-                    'amount' => 1000,
-                    'validity' => 'Airtime',
-                    'description' => 'Glo airtime recharge',
+
+                'vi2999' => [
+                    'amount' => 2999,
+                    'validity' => '365 Days',
+                    'description' => 'Annual Recharge Plan',
                 ],
             ],
         ],
 
-        '9mobile' => [
-            'name' => '9mobile',
-            'plans' => [
-                '9mobile100' => [
-                    'amount' => 100,
-                    'validity' => 'Airtime',
-                    'description' => '9mobile airtime recharge',
-                ],
-                '9mobile200' => [
-                    'amount' => 200,
-                    'validity' => 'Airtime',
-                    'description' => '9mobile airtime recharge',
-                ],
-                '9mobile500' => [
-                    'amount' => 500,
-                    'validity' => 'Airtime',
-                    'description' => '9mobile airtime recharge',
-                ],
-                '9mobile1000' => [
-                    'amount' => 1000,
-                    'validity' => 'Airtime',
-                    'description' => '9mobile airtime recharge',
-                ],
-            ],
-        ],
     ];
 
+
     /**
-     * Process mobile recharge.
+     * Process Indian mobile recharge.
      */
     public function store(Request $request)
     {
+        // =========================================
+        // VALIDATE REQUEST
+        // =========================================
+
         $validated = $request->validate([
+
             'mobile_number' => [
                 'required',
-                'regex:/^0[0-9]{10}$/',
+                'string',
+                'regex:/^[6-9][0-9]{9}$/',
             ],
 
             'operator' => [
                 'required',
                 'string',
+                'in:jio,airtel,vi',
             ],
 
             'plan_id' => [
                 'required',
                 'string',
             ],
+
         ], [
+
+            'mobile_number.required' =>
+                'Please enter your Indian mobile number.',
+
             'mobile_number.regex' =>
-                'Enter a valid 11-digit Nigerian phone number.',
+                'Enter a valid 10-digit Indian mobile number.',
+
+            'operator.in' =>
+                'Select a valid Indian mobile network.',
+
+            'plan_id.required' =>
+                'Please select a recharge plan.',
+
         ]);
+
+
+        // =========================================
+        // GET OPERATOR
+        // =========================================
 
         $operator = self::OPERATORS[$validated['operator']] ?? null;
 
         if (!$operator) {
+
             throw ValidationException::withMessages([
-                'operator' => ['Invalid mobile network selected.'],
+                'operator' => [
+                    'Invalid Indian mobile network selected.',
+                ],
             ]);
+
         }
+
+
+        // =========================================
+        // GET RECHARGE PLAN
+        // =========================================
 
         $plan = $operator['plans'][$validated['plan_id']] ?? null;
 
         if (!$plan) {
+
             throw ValidationException::withMessages([
-                'plan_id' => ['Invalid recharge plan selected.'],
+                'plan_id' => [
+                    'Invalid recharge plan selected.',
+                ],
             ]);
+
         }
 
+
         $user = $request->user();
+
+
+        // =========================================
+        // PROCESS TRANSACTION
+        // =========================================
 
         $recharge = DB::transaction(function () use (
             $user,
@@ -169,51 +201,85 @@ class MobileRechargeController extends Controller
             $operator,
             $plan
         ) {
+
+            // Lock account to prevent simultaneous debits.
             $account = $user->account()
                 ->lockForUpdate()
                 ->first();
 
-            if (!$account) {
-                throw ValidationException::withMessages([
-                    'account' => ['Your bank account was not found.'],
-                ]);
-            }
 
-            if (strtoupper($account->currency) !== 'NGN') {
+            if (!$account) {
+
                 throw ValidationException::withMessages([
-                    'currency' => [
-                        'Select your Nigerian Naira account for this recharge.',
+                    'account' => [
+                        'Your bank account was not found.',
                     ],
                 ]);
+
             }
 
+
+            // =====================================
+            // CHECK ACCOUNT CURRENCY
+            // =====================================
+
+            if (strtoupper($account->currency) !== 'INR') {
+
+                throw ValidationException::withMessages([
+                    'currency' => [
+                        'Select your Indian Rupee account for this recharge.',
+                    ],
+                ]);
+
+            }
+
+
+            // =====================================
+            // CHECK ACCOUNT STATUS
+            // =====================================
+
             if (strtolower($account->status) !== 'active') {
+
                 throw ValidationException::withMessages([
                     'account' => [
                         'Your account is not active. Recharge is unavailable.',
                     ],
                 ]);
+
             }
+
+
+            // =====================================
+            // CHECK BALANCE
+            // =====================================
 
             $amount = (int) $plan['amount'];
 
-            $balanceInKobo = (int) round(
+            // INR uses paise as its minor unit.
+            $balanceInPaise = (int) round(
                 (float) $account->balance * 100
             );
 
-            $amountInKobo = $amount * 100;
+            $amountInPaise = $amount * 100;
 
-            if ($balanceInKobo < $amountInKobo) {
+
+            if ($balanceInPaise < $amountInPaise) {
+
                 throw ValidationException::withMessages([
                     'balance' => [
                         'Insufficient account balance.',
                     ],
                 ]);
+
             }
 
-            // Debit the account.
+
+            // =====================================
+            // DEBIT ACCOUNT
+            // =====================================
+
             $account->balance = number_format(
-                ($balanceInKobo - $amountInKobo) / 100,
+                ($balanceInPaise - $amountInPaise) / 100,
                 2,
                 '.',
                 ''
@@ -221,14 +287,24 @@ class MobileRechargeController extends Controller
 
             $account->save();
 
-            // Generate transaction reference.
+
+            // =====================================
+            // GENERATE REFERENCE
+            // =====================================
+
             $reference = 'INST/' . strtoupper(
                 Str::random(12)
             );
 
-            // Save recharge transaction.
+
+            // =====================================
+            // SAVE RECHARGE TRANSACTION
+            // =====================================
+
             return MobileRecharge::create([
+
                 'user_id' => $user->id,
+
                 'account_id' => $account->id,
 
                 'phone_number' => $validated['mobile_number'],
@@ -241,44 +317,75 @@ class MobileRechargeController extends Controller
 
                 'amount' => $amount,
 
-                'currency' => 'NGN',
+                'currency' => 'INR',
 
                 'reference' => $reference,
 
                 'payment_mode' => 'Instant',
 
                 'status' => 'completed',
+
             ]);
+
         });
+
+
+        // =========================================
+        // GET UPDATED ACCOUNT
+        // =========================================
 
         $account = $user->account()->first();
 
+
+        // =========================================
+        // RETURN RESPONSE
+        // =========================================
+
         return response()->json([
+
             'success' => true,
 
             'message' => 'Mobile recharge successful.',
 
             'recharge' => [
+
                 'id' => $recharge->id,
+
                 'mobile_number' => $recharge->phone_number,
+
                 'operator' => $recharge->operator,
+
                 'operator_name' => $recharge->operator_name,
+
                 'plan_id' => $recharge->plan_id,
+
                 'amount' => $recharge->amount,
+
                 'currency' => $recharge->currency,
+
                 'reference' => $recharge->reference,
+
                 'status' => strtoupper($recharge->status),
+
                 'payment_mode' => $recharge->payment_mode,
+
                 'created_at' => $recharge->created_at,
+
             ],
 
             'account' => [
+
                 'account_number' => $account->account_number,
+
                 'balance' => $account->balance,
+
                 'currency' => $account->currency,
+
             ],
+
         ], 201);
     }
+
 
     /**
      * Return authenticated user's recharge history.
@@ -293,10 +400,14 @@ class MobileRechargeController extends Controller
             ->paginate(15);
 
         return response()->json([
+
             'success' => true,
+
             'recharges' => $recharges,
+
         ]);
     }
+
 
     /**
      * Show one recharge receipt.
@@ -309,8 +420,11 @@ class MobileRechargeController extends Controller
         )->findOrFail($id);
 
         return response()->json([
+
             'success' => true,
+
             'recharge' => $recharge,
+
         ]);
     }
 }

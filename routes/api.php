@@ -16,6 +16,15 @@ use App\Http\Controllers\Api\BankTransferController;
 use App\Http\Controllers\Api\UpiPaymentController;
 use App\Http\Controllers\Api\BillPaymentController;
 use App\Http\Controllers\Api\MobileRechargeController;
+use App\Http\Controllers\Api\DirectBankTransferController;
+
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post(
+        '/bank-transfer/direct-send',
+        [DirectBankTransferController::class, 'transfer']
+    );
+});
 
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -85,36 +94,7 @@ Route::middleware('auth:sanctum')->prefix('bank-transfer')->group(function () {
     ]);
 });
 
-
-Route::middleware('auth:sanctum')
-    ->prefix('bank-transfer')
-    ->group(function () {
-        Route::get('/beneficiaries', [
-            BankTransferController::class,
-            'beneficiaries'
-        ]);
-
-        Route::post('/beneficiaries', [
-            BankTransferController::class,
-            'saveBeneficiary'
-        ]);
-
-        Route::get('/mpin/status', [
-            BankTransferController::class,
-            'mpinStatus'
-        ]);
-
-        Route::post('/mpin', [
-            BankTransferController::class,
-            'createMpin'
-        ]);
-
-        Route::post('/send', [
-            BankTransferController::class,
-            'transfer'
-        ]);
-    }); 
-
+ 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/cheques/scan', [ChequeScanController::class, 'store']);
     Route::post('/qr/validate', [ChequeScanController::class, 'validateQr']);
@@ -198,7 +178,7 @@ Route::middleware('auth:sanctum')->group(function () {
     ]);
 
 });
-
+// /account/demo-credit
 Route::middleware('auth:sanctum')->get('/home', [
     HomeController::class,
     'index',
