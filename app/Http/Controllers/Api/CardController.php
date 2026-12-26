@@ -175,46 +175,63 @@ public function demoGooglePayTokenize(Request $request, Card $card)
     ]);
 }
      
-    public function updateSettings(Request $request, $cardId)
-    {
-        $card = Card::where('id', $cardId)
-            ->where('user_id', $request->user()->id)
-            ->first();
+    
+public function updateSettings(Request $request, $cardId)
+{
+    $card = Card::where('id', $cardId)
+        ->where('user_id', $request->user()->id)
+        ->first();
 
-        if (!$card) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Card not found.',
-            ], 404);
-        }
-
-        $validated = $request->validate([
-            'card_active_status' => ['sometimes', 'boolean'],
-            'contactless_nfc' => ['sometimes', 'boolean'],
-            'international_transactions' => ['sometimes', 'boolean'],
-            'daily_pos_online_limit' => ['sometimes', 'numeric', 'min:0'],
-            'daily_atm_limit' => ['sometimes', 'numeric', 'min:0'],
-        ]);
-
-        if (empty($validated)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No settings were provided.',
-            ], 422);
-        }
-
-        $card->fill($validated);
-        $card->save();
-
+    if (!$card) {
         return response()->json([
-            'success' => true,
-            'message' => 'Card settings updated successfully.',
-            'card' => $card->fresh(),
-        ]);
+            'success' => false,
+            'message' => 'Card not found.',
+        ], 404);
     }
 
-    
-public function controls(Request $request, Card $card)
+    $validated = $request->validate([
+        'online_ecommerce' => ['sometimes', 'boolean'],
+        'contactless_nfc' => ['sometimes', 'boolean'],
+        'international_transactions' => ['sometimes', 'boolean'],
+
+        'daily_pos_online_limit' => [
+            'sometimes', 'required', 'integer', 'min:5000', 'max:200000',
+        ],
+
+        'daily_atm_limit' => [
+            'sometimes', 'required', 'integer', 'min:5000', 'max:100000',
+        ],
+    ]);
+
+    $control = $card->controls()->firstOrCreate([], [
+        'online_ecommerce' => true,
+        'contactless_nfc' => true,
+        'international_transactions' => false,
+        'daily_pos_online_limit' => 100000,
+        'daily_atm_limit' => 50000,
+    ]);
+
+    $control->fill($validated);
+    $control->save();
+    $control->refresh();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Card settings updated successfully.',
+
+        'settings' => [
+            'card_active_status' => $card->status === 'active',
+            'online_ecommerce' => (bool) $control->online_ecommerce,
+            'contactless_nfc' => (bool) $control->contactless_nfc,
+            'international_transactions' => (bool) $control->international_transactions,
+            'daily_pos_online_limit' => (int) $control->daily_pos_online_limit,
+            'daily_atm_limit' => (int) $control->daily_atm_limit,
+        ],
+    ]);
+}
+
+
+    public function controls(Request $request, Card $card)
 {
     if ((int) $card->user_id !== (int) $request->user()->id) {
         return response()->json([
@@ -223,14 +240,23 @@ public function controls(Request $request, Card $card)
         ], 404);
     }
 
+    $control = $card->controls()->firstOrCreate([], [
+        'online_ecommerce' => true,
+        'contactless_nfc' => true,
+        'international_transactions' => false,
+        'daily_pos_online_limit' => 100000,
+        'daily_atm_limit' => 50000,
+    ]);
+
     return response()->json([
         'success' => true,
-        'controls' => [
-            'card_active_status' => (bool) $card->card_active_status,
-            'contactless_nfc' => (bool) $card->contactless_nfc,
-            'international_transactions' => (bool) $card->international_transactions,
-            'daily_pos_online_limit' => $card->daily_pos_online_limit,
-            'daily_atm_limit' => $card->daily_atm_limit,
+        'settings' => [
+            'card_active_status' => $card->status === 'active',
+            'online_ecommerce' => (bool) $control->online_ecommerce,
+            'contactless_nfc' => (bool) $control->contactless_nfc,
+            'international_transactions' => (bool) $control->international_transactions,
+            'daily_pos_online_limit' => (int) $control->daily_pos_online_limit,
+            'daily_atm_limit' => (int) $control->daily_atm_limit,
         ],
     ]);
 }
