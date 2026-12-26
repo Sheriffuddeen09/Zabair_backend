@@ -91,4 +91,6 @@ class CardConsoleController extends Controller
             ],
         ]);
     }
-}
+
+
+    }

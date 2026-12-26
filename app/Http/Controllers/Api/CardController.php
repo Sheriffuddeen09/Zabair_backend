@@ -102,7 +102,7 @@ private function formatCard(Card $card): array
         'status' => $card->status,
         'isVirtual' => $card->is_virtual,
 
-        // Google Pay status
+        // Google Pay updateSettings
         'google_pay_status' => $card->google_pay_status,
     ];
 }

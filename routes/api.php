@@ -183,6 +183,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/cards/{card}/controls', [CardController::class, 'controls']);
 
+    Route::patch('/cards/{card}/controls', [
+        CardController::class,
+        'updateSettings'
+    ]);
     Route::patch('/cards/{card}/status', [
         CardController::class,
         'updateStatus'
@@ -199,7 +203,7 @@ Route::middleware('auth:sanctum')->get('/home', [
     HomeController::class,
     'index',
 ]);
-
+// controls
 Route::middleware('auth:sanctum')->prefix('profile/security')->group(function () {
     Route::get('/', [ProfileSecurityController::class, 'show']);
 
