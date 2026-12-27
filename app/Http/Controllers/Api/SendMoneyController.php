@@ -181,4 +181,20 @@ class SendMoneyController extends Controller
             'account' => $result['account'],
         ], 201);
     }
+
+    public function destroy(Request $request, $id)
+{
+    $beneficiary = Beneficiary::where(
+        'user_id',
+        $request->user()->id
+    )->findOrFail($id);
+
+    $beneficiary->delete();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Beneficiary removed successfully.',
+    ]);
+}
+
 }  

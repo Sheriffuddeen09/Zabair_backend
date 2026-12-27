@@ -22,6 +22,12 @@ use App\Http\Controllers\Api\TransactionHistoryController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
+
+    Route::delete(
+        '/bank-transfer/beneficiaries/{id}',
+        [SendMoneyController::class, 'destroy']
+    );
+
     Route::post(
         '/bank-transfer/direct-send',
         [DirectBankTransferController::class, 'transfer']

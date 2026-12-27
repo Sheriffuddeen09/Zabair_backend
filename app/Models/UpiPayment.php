@@ -4,18 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class MobileRecharge extends Model
+class UpiPayment extends Model
 {
     protected $fillable = [
         'user_id',
         'account_id',
-        'phone_number',
-        'operator',
-        'operator_name',
-        'plan_id',
+        'recipient',
         'amount',
         'currency',
         'reference',
+        'message',
         'payment_mode',
         'status',
     ];
@@ -23,4 +21,14 @@ class MobileRecharge extends Model
     protected $casts = [
         'amount' => 'decimal:2',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
+    }
 }
