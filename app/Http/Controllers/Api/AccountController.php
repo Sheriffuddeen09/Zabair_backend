@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Api;
-
+use Illuminate\Support\Str;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use Illuminate\Http\Request;
@@ -57,6 +57,7 @@ class AccountController extends Controller
     }
 
     
+
 public function demoCredit(Request $request)
 {
     if (
@@ -77,7 +78,8 @@ public function demoCredit(Request $request)
         ],
     ]);
 
-    $account = $request->user()->account;
+    $user = $request->user();
+    $account = $user->account;
 
     if (!$account) {
         return response()->json([
@@ -86,27 +88,49 @@ public function demoCredit(Request $request)
         ], 404);
     }
 
-    $account = DB::transaction(function () use ($account, $validated) {
+    // Update balance AND record Add Money history atomically.
+    $account = DB::transaction(function () use (
+        $account,
+        $validated,
+        $user
+    ) {
         $lockedAccount = Account::whereKey($account->id)
             ->lockForUpdate()
             ->firstOrFail();
 
+        $amount = (int) $validated['amount'];
+
         $lockedAccount->balance =
-            (float) $lockedAccount->balance +
-            (int) $validated['amount'];
+            (float) $lockedAccount->balance + $amount;
 
         $lockedAccount->save();
+
+        // Save Add Money transaction history.
+        DB::table('account_histories')->insert([
+            'user_id' => $user->id,
+            'account_id' => $lockedAccount->id,
+            'type' => 'credit',
+            'category' => 'add_money',
+            'title' => 'Add Money',
+            'description' => 'Money added to account',
+            'amount' => $amount,
+            'currency' => $lockedAccount->currency ?: 'INR',
+            'reference' => 'ADD-' . strtoupper(Str::uuid()),
+            'status' => 'success',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
         return $lockedAccount->fresh();
     });
 
-    $card = $request->user()->cards()
+    $card = $user->cards()
         ->where('card_type', 'debit')
         ->first();
 
     return response()->json([
         'success' => true,
-        'message' => 'Demo balance updated successfully.',
+        'message' => 'Money added successfully.',
 
         'account' => [
             'id' => $account->id,
