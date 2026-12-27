@@ -158,6 +158,7 @@ class SendMoneyController extends Controller
                 'reference' => $reference,
                 'amount' => $amount,
                 'fee' => $fee,
+                'transaction_type' => 'send_money',
                 'currency' => $account->currency ?: 'INR',
                 'transfer_mode' => $validated['transfer_mode'],
                 'status' => 'under_processing',
@@ -173,11 +174,11 @@ class SendMoneyController extends Controller
             ];
         });
 
-        return response()->json([
+         return response()->json([
             'success' => true,
             'message' => 'Your transfer has been submitted for processing.',
             'transaction' => $result['transaction'],
             'account' => $result['account'],
         ], 201);
     }
-}
+}  

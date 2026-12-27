@@ -93,6 +93,7 @@ class DirectBankTransferController extends Controller
                 'reference' => $reference,
                 'amount' => $amount,
                 'fee' => $fee,
+                'transaction_type' => 'bank_transfer',
                 'currency' => $account->currency ?: 'INR',
                 'transfer_mode' => $validated['transfer_mode'],
                 'status' => 'under_processing',

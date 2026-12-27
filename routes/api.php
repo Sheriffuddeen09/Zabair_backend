@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\UpiPaymentController;
 use App\Http\Controllers\Api\BillPaymentController;
 use App\Http\Controllers\Api\MobileRechargeController;
 use App\Http\Controllers\Api\DirectBankTransferController;
+use App\Http\Controllers\Api\TransactionHistoryController;
+
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -28,6 +30,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
 
+
+    Route::get(
+        '/transaction-history',
+        [TransactionHistoryController::class, 'index']
+    );
+
+    Route::delete(
+        '/transaction-history/{sourceType}/{sourceId}',
+        [TransactionHistoryController::class, 'destroy']
+    );
     Route::post(
         '/mobile-recharges',
         [MobileRechargeController::class, 'store']
